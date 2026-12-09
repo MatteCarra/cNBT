@@ -1,6 +1,6 @@
-project(cnbt)
+cmake_minimum_required(VERSION 3.15)
 
-cmake_minimum_required(VERSION 2.6)
+project(cnbt)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Debug)
