@@ -91,7 +91,10 @@ static struct nbt_list* clone_list(struct nbt_list* list)
 
     if(list->data != NULL)
     {
-        CHECKED_MALLOC(ret->data, sizeof *ret->data, goto clone_error);
+        /* Use calloc to zero-initialize name and payload — malloc would leave
+         * heap garbage that nbt_free or other tree operations may dereference. */
+        ret->data = calloc(1, sizeof *ret->data);
+        if(ret->data == NULL) { errno = NBT_EMEM; goto clone_error; }
         ret->data->type = list->data->type;
     }
 
