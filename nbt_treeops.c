@@ -320,9 +320,22 @@ nbt_node* nbt_filter(const nbt_node* tree, nbt_predicate_t filter, void* aux)
 
         memcpy(ret->payload.tag_int_array.data,
                tree->payload.tag_int_array.data,
-               tree->payload.tag_int_array.length);
+               tree->payload.tag_int_array.length * sizeof(int32_t));
 
         ret->payload.tag_int_array.length = tree->payload.tag_int_array.length;
+    }
+
+    else if(tree->type == TAG_LONG_ARRAY)
+    {
+        CHECKED_MALLOC(ret->payload.tag_long_array.data,
+                       tree->payload.tag_long_array.length * sizeof(int64_t),
+                       goto filter_error);
+
+        memcpy(ret->payload.tag_long_array.data,
+               tree->payload.tag_long_array.data,
+               tree->payload.tag_long_array.length * sizeof(int64_t));
+
+        ret->payload.tag_long_array.length = tree->payload.tag_long_array.length;
     }
 
     /* Okay, we want to keep this node, but keep traversing the tree! */
