@@ -293,11 +293,12 @@ static struct nbt_list* read_list(const char** memory, size_t* length)
 
     CHECKED_MALLOC(ret, sizeof *ret, goto parse_error);
 
-    /* we allocate the data pointer to store the type of the list in the first
-     * sentinel element */
-    CHECKED_MALLOC(ret->data, sizeof *ret->data, goto parse_error);
-
     INIT_LIST_HEAD(&ret->entry);
+
+    /* we allocate the data pointer to store the type of the list in the first
+     * sentinel element. Use calloc to zero-initialize name and payload. */
+    ret->data = calloc(1, sizeof *ret->data);
+    if(ret->data == NULL) { errno = NBT_EMEM; goto parse_error; }
 
     READ_GENERIC(&type, sizeof type, swapped_memscan, goto parse_error);
     READ_GENERIC(&elems, sizeof elems, swapped_memscan, goto parse_error);
@@ -506,7 +507,7 @@ static void dump_long_array(const struct nbt_long_array la, struct buffer* b)
 
     bprintf(b, "[ ");
     for(int32_t i = 0; i < la.length; ++i)
-        bprintf(b, "%u ", +la.data[i]);
+        bprintf(b, "%" PRIi64 " ", la.data[i]);
     bprintf(b, "]");
 }
 

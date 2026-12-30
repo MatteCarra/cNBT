@@ -151,40 +151,61 @@ nbt_node* nbt_clone(nbt_node* tree)
 
     else if(tree->type == TAG_BYTE_ARRAY)
     {
-        unsigned char* newbuf;
-        CHECKED_MALLOC(newbuf, tree->payload.tag_byte_array.length, goto clone_error);
+        if(tree->payload.tag_byte_array.length > 0)
+        {
+            unsigned char* newbuf;
+            CHECKED_MALLOC(newbuf, tree->payload.tag_byte_array.length, goto clone_error);
 
-        memcpy(newbuf,
-               tree->payload.tag_byte_array.data,
-               tree->payload.tag_byte_array.length);
+            memcpy(newbuf,
+                   tree->payload.tag_byte_array.data,
+                   tree->payload.tag_byte_array.length);
 
-        ret->payload.tag_byte_array.data   = newbuf;
+            ret->payload.tag_byte_array.data = newbuf;
+        }
+        else
+        {
+            ret->payload.tag_byte_array.data = NULL;
+        }
         ret->payload.tag_byte_array.length = tree->payload.tag_byte_array.length;
     }
 
     else if(tree->type == TAG_INT_ARRAY)
     {
-        int32_t* newbuf;
-        CHECKED_MALLOC(newbuf, tree->payload.tag_int_array.length * sizeof(int32_t), goto clone_error);
+        if(tree->payload.tag_int_array.length > 0)
+        {
+            int32_t* newbuf;
+            CHECKED_MALLOC(newbuf, tree->payload.tag_int_array.length * sizeof(int32_t), goto clone_error);
 
-        memcpy(newbuf,
-               tree->payload.tag_int_array.data,
-               tree->payload.tag_int_array.length * sizeof(int32_t));
+            memcpy(newbuf,
+                   tree->payload.tag_int_array.data,
+                   tree->payload.tag_int_array.length * sizeof(int32_t));
 
-        ret->payload.tag_int_array.data   = newbuf;
+            ret->payload.tag_int_array.data = newbuf;
+        }
+        else
+        {
+            ret->payload.tag_int_array.data = NULL;
+        }
         ret->payload.tag_int_array.length = tree->payload.tag_int_array.length;
     }
 
     else if(tree->type == TAG_LONG_ARRAY)
     {
-        int64_t* newbuf;
-        CHECKED_MALLOC(newbuf, tree->payload.tag_long_array.length * sizeof(int64_t), goto clone_error);
+        if(tree->payload.tag_long_array.length > 0)
+        {
+            int64_t* newbuf;
+            CHECKED_MALLOC(newbuf, tree->payload.tag_long_array.length * sizeof(int64_t), goto clone_error);
 
-        memcpy(newbuf,
-               tree->payload.tag_long_array.data,
-               tree->payload.tag_long_array.length * sizeof(int64_t));
+            memcpy(newbuf,
+                   tree->payload.tag_long_array.data,
+                   tree->payload.tag_long_array.length * sizeof(int64_t));
 
-        ret->payload.tag_long_array.data   = newbuf;
+            ret->payload.tag_long_array.data = newbuf;
+        }
+        else
+        {
+            ret->payload.tag_long_array.data = NULL;
+        }
         ret->payload.tag_long_array.length = tree->payload.tag_long_array.length;
     }
 
@@ -249,8 +270,16 @@ static struct nbt_list* filter_list(const struct nbt_list* list, nbt_predicate_t
     struct nbt_list* ret = NULL;
     CHECKED_MALLOC(ret, sizeof *ret, goto filter_error);
 
-    ret->data = NULL;
     INIT_LIST_HEAD(&ret->entry);
+
+    ret->data = NULL;
+
+    if(list->data != NULL)
+    {
+        ret->data = calloc(1, sizeof *ret->data);
+        if(ret->data == NULL) { errno = NBT_EMEM; goto filter_error; }
+        ret->data->type = list->data->type;
+    }
 
     const struct list_head* pos;
     list_for_each(pos, &list->entry)
@@ -304,40 +333,58 @@ nbt_node* nbt_filter(const nbt_node* tree, nbt_predicate_t filter, void* aux)
 
     else if(tree->type == TAG_BYTE_ARRAY)
     {
-        CHECKED_MALLOC(ret->payload.tag_byte_array.data,
-                       tree->payload.tag_byte_array.length,
-                       goto filter_error);
+        if(tree->payload.tag_byte_array.length > 0)
+        {
+            CHECKED_MALLOC(ret->payload.tag_byte_array.data,
+                           tree->payload.tag_byte_array.length,
+                           goto filter_error);
 
-        memcpy(ret->payload.tag_byte_array.data,
-               tree->payload.tag_byte_array.data,
-               tree->payload.tag_byte_array.length);
-
+            memcpy(ret->payload.tag_byte_array.data,
+                   tree->payload.tag_byte_array.data,
+                   tree->payload.tag_byte_array.length);
+        }
+        else
+        {
+            ret->payload.tag_byte_array.data = NULL;
+        }
         ret->payload.tag_byte_array.length = tree->payload.tag_byte_array.length;
     }
 
     else if(tree->type == TAG_INT_ARRAY)
     {
-        CHECKED_MALLOC(ret->payload.tag_int_array.data,
-                       tree->payload.tag_int_array.length * sizeof(int32_t),
-                       goto filter_error);
+        if(tree->payload.tag_int_array.length > 0)
+        {
+            CHECKED_MALLOC(ret->payload.tag_int_array.data,
+                           tree->payload.tag_int_array.length * sizeof(int32_t),
+                           goto filter_error);
 
-        memcpy(ret->payload.tag_int_array.data,
-               tree->payload.tag_int_array.data,
-               tree->payload.tag_int_array.length * sizeof(int32_t));
-
+            memcpy(ret->payload.tag_int_array.data,
+                   tree->payload.tag_int_array.data,
+                   tree->payload.tag_int_array.length * sizeof(int32_t));
+        }
+        else
+        {
+            ret->payload.tag_int_array.data = NULL;
+        }
         ret->payload.tag_int_array.length = tree->payload.tag_int_array.length;
     }
 
     else if(tree->type == TAG_LONG_ARRAY)
     {
-        CHECKED_MALLOC(ret->payload.tag_long_array.data,
-                       tree->payload.tag_long_array.length * sizeof(int64_t),
-                       goto filter_error);
+        if(tree->payload.tag_long_array.length > 0)
+        {
+            CHECKED_MALLOC(ret->payload.tag_long_array.data,
+                           tree->payload.tag_long_array.length * sizeof(int64_t),
+                           goto filter_error);
 
-        memcpy(ret->payload.tag_long_array.data,
-               tree->payload.tag_long_array.data,
-               tree->payload.tag_long_array.length * sizeof(int64_t));
-
+            memcpy(ret->payload.tag_long_array.data,
+                   tree->payload.tag_long_array.data,
+                   tree->payload.tag_long_array.length * sizeof(int64_t));
+        }
+        else
+        {
+            ret->payload.tag_long_array.data = NULL;
+        }
         ret->payload.tag_long_array.length = tree->payload.tag_long_array.length;
     }
 
