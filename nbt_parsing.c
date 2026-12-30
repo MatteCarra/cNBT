@@ -497,7 +497,7 @@ static void dump_int_array(const struct nbt_int_array ia, struct buffer* b)
 
     bprintf(b, "[ ");
     for(int32_t i = 0; i < ia.length; ++i)
-        bprintf(b, "%u ", +ia.data[i]);
+        bprintf(b, "%" PRIi32 " ", ia.data[i]);
     bprintf(b, "]");
 }
 
@@ -639,7 +639,8 @@ static nbt_status dump_byte_array_binary(const struct nbt_byte_array ba, struct 
 
     if(ba.length) assert(ba.data);
 
-    CHECKED_APPEND(b, ba.data, ba.length);
+    if(ba.length > 0)
+        CHECKED_APPEND(b, ba.data, ba.length);
 
     return NBT_OK;
 }

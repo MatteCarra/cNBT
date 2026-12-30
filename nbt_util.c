@@ -104,16 +104,19 @@ bool nbt_eq(const nbt_node* restrict a, const nbt_node* restrict b)
         return floats_are_close(a->payload.tag_double, b->payload.tag_double);
     case TAG_BYTE_ARRAY:
         if(a->payload.tag_byte_array.length != b->payload.tag_byte_array.length) return false;
+        if(a->payload.tag_byte_array.length == 0) return true;
         return memcmp(a->payload.tag_byte_array.data,
                       b->payload.tag_byte_array.data,
                       a->payload.tag_byte_array.length) == 0;
     case TAG_INT_ARRAY:
         if(a->payload.tag_int_array.length != b->payload.tag_int_array.length) return false;
+        if(a->payload.tag_int_array.length == 0) return true;
         return memcmp(a->payload.tag_int_array.data,
                       b->payload.tag_int_array.data,
                       a->payload.tag_int_array.length * sizeof(int32_t)) == 0;
     case TAG_LONG_ARRAY:
         if(a->payload.tag_long_array.length != b->payload.tag_long_array.length) return false;
+        if(a->payload.tag_long_array.length == 0) return true;
         return memcmp(a->payload.tag_long_array.data,
                       b->payload.tag_long_array.data,
                       a->payload.tag_long_array.length * sizeof(int64_t)) == 0;
